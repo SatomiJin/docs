@@ -143,6 +143,24 @@ td code { white-space: nowrap; }
 .timeline .d { font-family: var(--f-mono); font-size: .8rem; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 .timeline p { margin: 2px 0 0; }
 .timeline .src { margin: 4px 0 0; }
+.explain { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 10px 0 18px; font-size: .9rem; }
+.explain-h { font-family: var(--f-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 6px; font-weight: 600; }
+.explain dl { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.explain dt { min-width: 0; overflow-wrap: anywhere; }
+.explain dd { margin: 0; min-width: 0; color: var(--ink); }
+@media (max-width: 640px) { .explain dl { grid-template-columns: minmax(0,1fr); gap: 2px; } .explain dd { margin-bottom: 8px; color: var(--muted); } }
+.ex-label { font-family: var(--f-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 4px; }
+.gloss { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin: 14px 0; }
+@media (max-width: 760px) { .gloss { grid-template-columns: minmax(0,1fr); } }
+.gloss > div { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; min-width: 0; }
+.gloss h4 { margin: 0 0 8px; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+.gloss dl { margin: 0; display: grid; gap: 7px; font-size: .9rem; }
+.gloss dt { font-weight: 700; }
+.gloss dd { margin: 0 0 0 0; color: var(--muted); }
+code.tip { cursor: help; text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+#tipbox { position: absolute; z-index: 50; max-width: min(360px, calc(100vw - 32px)); background: var(--ink); color: var(--bg); font-size: .85rem; line-height: 1.5; padding: 10px 12px; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+#tipbox b { display: block; font-family: var(--f-mono); font-size: .78rem; margin-bottom: 3px; opacity: .8; overflow-wrap: anywhere; }
+.hint { font-size: .88rem; color: var(--muted); margin-top: 14px; }
 footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 20px; }
 </style>
 </head>
@@ -152,6 +170,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 <nav class="toc" aria-label="Mục lục">
   <div class="brand">Sổ tay Automation × AI <button id="theme" type="button" aria-label="Đổi giao diện sáng/tối">giao diện</button></div>
   <ol>
+    <li><a href="#thuat-ngu">Thuật ngữ cần biết</a></li>
     <li><a href="#tu-duy">Tư duy nền tảng</a></li>
     <li class="grp">Cấp 1 · Nền móng</li>
     <li><a href="#kien-truc">Kiến trúc lớp</a></li>
@@ -192,8 +211,20 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
     <a href="#cuong-che" style="--c: var(--l3)"><span class="lv">CẤP 3</span><b>Hệ thống</b><span>Guard, lesson, agent, token, team</span></a>
     <a href="#bai-hoc" style="--c: var(--l4)"><span class="lv">CẤP 4</span><b>Kinh nghiệm</b><span>Sự cố thật, con số thật, anti-pattern</span></a>
   </div>
+  <p class="hint">Mới đọc lần đầu? Xem <a href="#thuat-ngu">Thuật ngữ cần biết</a> trước. Đoạn code có gạch chân chấm: di chuột hoặc chạm vào để xem giải thích. Mỗi khối code lớn đều có bảng giải thích ngay bên dưới.</p>
 </header>
 
+
+<section id="thuat-ngu">
+  <div class="level-head"><span class="tag">ĐỌC TRƯỚC</span><h2>Thuật ngữ cần biết</h2></div>
+  <p class="intro">Các từ dưới đây xuất hiện xuyên suốt tài liệu. Không cần nhớ hết, quay lại tra khi gặp.</p>
+  <div class="gloss">
+    <div><h4>AI và Claude Code</h4><dl><dt>Agent (tác tử AI)</dt><dd>AI được phép tự dùng công cụ: đọc file, sửa file, chạy lệnh. Claude Code là một agent.</dd><dt>Context (ngữ cảnh)</dt><dd>Mọi thứ AI đang "nhớ" trong phiên: tin nhắn, file đã đọc, output lệnh. Có giới hạn kích thước.</dd><dt>Token</dt><dd>Đơn vị tính chữ của AI (khoảng 3–4 ký tự). Chi phí và giới hạn context đều tính bằng token.</dd><dt>Tool call</dt><dd>Một lần AI dùng công cụ (Read, Edit, Bash…). Mỗi lần như vậy AI đọc lại toàn bộ context nên rất tốn.</dd><dt>Compact / <code>/compact</code></dt><dd>Nén cuộc hội thoại thành bản tóm tắt khi context đầy. Chi tiết có thể bị mất, nên rule phải được nạp lại.</dd><dt><code>/clear</code></dt><dd>Xoá sạch context để bắt đầu phase mới, thường sau khi đã ghi file handoff.</dd><dt>CLAUDE.md</dt><dd>File hướng dẫn Claude tự đọc khi mở phiên trong thư mục đó: vai trò, luật, quy trình.</dd><dt>AGENTS.md</dt><dd>File hướng dẫn tương tự dành cho Codex và các agent khác.</dd><dt>Rule / kernel</dt><dd>Luật cho AI. Kernel là phần luật nhỏ nhất luôn được nạp; phần còn lại nằm trong file theo chủ đề.</dd><dt>Skill</dt><dd>Gói hướng dẫn cho một loại việc (ví dụ viết test plan). AI nạp skill khi gặp việc đó.</dd><dt>Router / intent</dt><dd>Router đọc câu ngắn của người dùng ("build auto 247") và chọn intent, tức quy trình cần chạy.</dd><dt>Subagent</dt><dd>Một AI phụ do phiên chính sinh ra để làm một việc riêng. Nó có context riêng và chỉ trả về bản tóm tắt.</dd><dt>Model (Opus / Sonnet / Fable)</dt><dd>Các phiên bản Claude. Opus và Fable mạnh hơn, Sonnet rẻ hơn, phù hợp việc cơ học.</dd><dt>Hook</dt><dd>Lệnh mà Claude Code tự chạy ở một thời điểm cố định, ví dụ trước mỗi lần sửa file, để kiểm tra hoặc chặn.</dd><dt>Guard</dt><dd>Script do hook gọi, chặn những thao tác vi phạm rule và in ra lý do.</dd><dt>Permission prompt</dt><dd>Hộp hỏi "cho phép chạy lệnh này không?". Prompt của subagent không hiện cho người dùng thấy.</dd><dt>MCP</dt><dd>Chuẩn kết nối AI với công cụ bên ngoài (Jira, Chrome DevTools, code graph…).</dd><dt>Handoff</dt><dd>File bàn giao giữa các phase: đã làm gì, còn gì, dựa trên bằng chứng nào.</dd><dt>Lesson (bài học)</dt><dd>File ghi một lỗi từng gặp và cách tránh. AI đọc lại ở đúng thời điểm (checkpoint).</dd><dt>Cache read / fresh token</dt><dd>Cache read là phần context đã trả tiền, được đọc lại giá rẻ. Fresh là phần mới: input mới, ghi cache, output.</dd></dl></div>
+    <div><h4>Automation và test</h4><dl><dt>Playwright</dt><dd>Thư viện tự động hoá trình duyệt và gọi API để viết test web.</dd><dt>Spec (file test)</dt><dd>File chứa các test, thường đặt tên <code>*.spec.ts</code>. Khác với spec nghiệp vụ của BA.</dd><dt>Page object (POM)</dt><dd>Một class đại diện cho một màn hình, gom selector và thao tác của màn đó vào một chỗ.</dd><dt>Locator / selector</dt><dd>Cách chỉ ra phần tử trên màn hình để click hoặc kiểm tra, ví dụ "nút có tên Lưu".</dd><dt>Fixture</dt><dd>Thứ Playwright chuẩn bị sẵn và đưa vào test: page object, factory, tài khoản đã đăng nhập.</dd><dt>Data factory</dt><dd>Hàm tạo dữ liệu test qua API, gắn mã duy nhất và nhớ id để dọn sau.</dd><dt>Seed</dt><dd>Dữ liệu dựng sẵn trước khi chạy một nhóm test, ví dụ seed cho các flow mobile.</dd><dt>Assertion (<code>expect</code>)</dt><dd>Câu kiểm tra kết quả: "mong đợi thông báo là Lưu thành công". Không có assertion thì test không kiểm tra gì.</dd><dt>Web-first assertion</dt><dd>Assertion tự chờ tới khi điều kiện đúng (hoặc hết thời gian), ví dụ <code>toBeVisible()</code>. Thay cho sleep.</dd><dt>Flaky</dt><dd>Test lúc pass lúc fail dù code không đổi, thường do chờ sai cách hoặc dữ liệu dùng chung.</dd><dt>Persona / storageState</dt><dd>Persona là một vai người dùng (admin, nhân viên kho). storageState là file lưu phiên đăng nhập của vai đó.</dd><dt>Teardown / cleanup ledger</dt><dd>Teardown chạy sau cùng để dọn dữ liệu. Ledger là sổ ghi id đã tạo để teardown biết cần xoá gì.</dd><dt>Headless</dt><dd>Chạy trình duyệt không hiện cửa sổ. Font và kích thước có thể khác Chrome thật.</dd><dt>Maestro / uiautomator2 / Appium</dt><dd>Công cụ tự động hoá app mobile: Maestro viết flow bằng YAML, uiautomator2 dùng Python.</dd><dt>Probe</dt><dd>Một lần gọi thử API hoặc chạy thử để đo hành vi thật trước khi viết code.</dd><dt>Dump (UI dump)</dt><dd>Bản chụp cấu trúc màn hình (cây phần tử) để tìm locator chính xác.</dd></dl></div>
+    <div><h4>QA và quy trình</h4><dl><dt>PRD / spec</dt><dd>Tài liệu yêu cầu của BA. Chỉ PRD/spec mới định nghĩa thế nào là bug.</dd><dt>WF (wireframe)</dt><dd>Bản phác giao diện. Chỉ minh hoạ, không định nghĩa bug.</dd><dt>AC / BR</dt><dd>AC: tiêu chí chấp nhận của một user story. BR: business rule, quy tắc nghiệp vụ có mã số.</dd><dt>TC / TC-ID</dt><dd>Test case và mã của nó (TC-028). Mã không bao giờ dùng lại.</dd><dt>Coverage</dt><dd>Bảng cho biết mỗi TC được tự động hoá, để manual, fixme hay skip.</dd><dt>Verdict</dt><dd>Kết luận của một case: PASS, FAILED hoặc BLOCKED (không dựng được điều kiện để chạy).</dd><dt>SKIP / FIXME</dt><dd>SKIP là bỏ qua, nghĩa là chưa test. FIXME là test đã viết nhưng tạm tắt vì một bug hoặc một câu hỏi cho BA.</dd><dt>SPEC_DOUBT / CL</dt><dd>Chỗ spec không nói rõ, cần BA chốt. CL-NN là mã câu hỏi gửi BA.</dd><dt>ENV / TEST_GAP / APP_BUG</dt><dd>Ba loại nguyên nhân khi test đỏ: lỗi môi trường, lỗi của chính test, lỗi thật của ứng dụng.</dd><dt>Retest / Regression</dt><dd>Retest: chạy lại sau khi Dev fix. Regression: chạy lại rộng hơn để chắc fix không làm hỏng chỗ khác.</dd><dt>Reopen / Escalate</dt><dd>Reopen: fix chưa đạt, mở lại bug. Escalate: báo lên cấp trên khi reopen tới lần thứ 3.</dd><dt>Debt (nợ test)</dt><dd>Case chưa làm được vì phụ thuộc thứ chưa có (feature khác, dữ liệu, tài khoản), được ghi lại để trả sau.</dd></dl></div>
+    <div><h4>Git, công cụ và hạ tầng</h4><dl><dt>Repo / branch</dt><dd>Repo là kho mã nguồn. Branch là một nhánh làm việc riêng trong repo.</dd><dt>Commit / push / PR</dt><dd>Commit: lưu một bộ thay đổi. Push: đẩy lên server. PR: yêu cầu gộp nhánh, chờ review.</dd><dt>merge-base</dt><dd>Commit chung gần nhất giữa nhánh của bạn và nhánh đích. Dùng để biết nhánh đã thêm những dòng nào.</dd><dt>pre-commit / pre-push</dt><dd>Git hook chạy ngay trước khi commit hoặc push, có thể chặn lại.</dd><dt>CI / pipeline</dt><dd>Hệ thống tự chạy kiểm tra mỗi lần push (ví dụ Bitbucket Pipelines).</dd><dt>Gate</dt><dd>Một bộ kiểm tra bắt buộc phải qua thì mới được commit hoặc bàn giao.</dd><dt>Lint / linter</dt><dd>Công cụ quét code tìm lỗi kiểu mẫu, ví dụ còn sót <code>.only</code> hay dùng sleep.</dd><dt>Exit code</dt><dd>Số mà một lệnh trả về khi kết thúc. 0 là thành công, khác 0 là có vấn đề.</dd><dt>Pipe <code>|</code></dt><dd>Chuyển output của lệnh trước làm input cho lệnh sau. Exit code của lệnh trước bị che mất.</dd><dt>Junction / symlink</dt><dd>Một "lối tắt" thư mục trỏ tới thư mục khác. Xoá đệ quy qua nó sẽ xoá luôn bản gốc.</dd><dt>Idempotent</dt><dd>Chạy một lần hay nhiều lần đều cho cùng kết quả, không gây hỏng.</dd><dt><code>.env</code> / secret</dt><dd>File chứa biến môi trường như URL, tài khoản, mật khẩu. Không bao giờ commit hay in ra.</dd><dt>Code graph</dt><dd>Chỉ mục mã nguồn trả lời "ai gọi hàm này, đổi file này ảnh hưởng gì" trong một lệnh.</dd><dt>RTK</dt><dd>Công cụ rút gọn output lệnh để AI tốn ít token hơn.</dd><dt>YAML / JSON / JSONL</dt><dd>Các định dạng dữ liệu dạng văn bản. JSONL là mỗi dòng một bản ghi JSON.</dd><dt>Frontmatter</dt><dd>Khối thông tin nằm giữa hai dòng <code>---</code> ở đầu file Markdown (tên, chủ đề, mục tiêu…).</dd><dt>import-linter</dt><dd>Công cụ Python kiểm tra module nào được import module nào, để giữ ranh giới giữa các lớp.</dd><dt>npm script / tsc</dt><dd>npm script là lệnh đặt tên sẵn trong <code>package.json</code>. tsc là trình kiểm tra kiểu TypeScript.</dd></dl></div>
+  </div>
+</section>
 <!-- ============ TƯ DUY ============ -->
 <section id="tu-duy">
   <div class="level-head"><span class="tag">NỀN TẢNG</span><h2>Tư duy nền tảng: bạn đang thiết kế môi trường, không chỉ viết prompt</h2></div>
@@ -236,6 +267,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--lin
 ├─ tests/&lt;module&gt;/ # spec: chỉ mô tả kịch bản + assertion, không chứa selector thô
 ├─ global-teardown.ts  # quét ledger để dọn dữ liệu của run này và run chết dở
 └─ playwright.config.ts  # project: setup (auth) · api · chromium · restricted-role</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích cây thư mục</div><dl><dt><code>pages/</code></dt><dd>Mỗi màn hình một file page object. Muốn đổi cách tìm nút "Lưu" thì chỉ sửa ở đây.</dd><dt><code>components/</code></dt><dd>Phần giao diện dùng lại ở nhiều màn: hộp thoại, drawer, sheet.</dd><dt><code>fixtures/</code></dt><dd>Nơi "bơm" page object và factory vào test. Test luôn import <code>test</code> từ đây để được chuẩn bị sẵn.</dd><dt><code>data-factory/</code></dt><dd>Hàm tạo dữ liệu qua API (phiếu, sản phẩm, kho…), gắn hậu tố duy nhất và ghi id lại để dọn.</dd><dt><code>helpers/</code></dt><dd>Hàm phụ trợ: đổi vai người dùng, gọi API có xác thực, kiểm tra bố cục, sổ dọn dữ liệu.</dd><dt><code>tests/&lt;module&gt;/</code></dt><dd>File test chỉ mô tả kịch bản và kiểm tra kết quả, không chứa selector thô.</dd><dt><code>global-teardown.ts</code></dt><dd>Chạy một lần sau cùng, đọc sổ ghi id để xoá dữ liệu test (kể cả của lượt chạy bị chết giữa chừng).</dd><dt><code>playwright.config.ts</code></dt><dd>Cấu hình chung. "Project" là các nhóm chạy riêng: đăng nhập trước (setup), test API không mở trình duyệt, test trên Chrome, test với vai bị giới hạn quyền.</dd></dl></div>
 
   <h3><span class="n">1.2</span>Bố cục cho mobile / so sánh UI với backend</h3>
   <div class="src"><span>som-mobile · som_mobile/</span><span>som-mobile · CLAUDE.md "Architecture contract"</span></div>
@@ -246,6 +278,7 @@ result/    # model kết quả (PASS / FAILED / BLOCKED)
 safety/    # cổng chặn ghi vào môi trường thật
 flows/&lt;ticket&gt;/   # mỗi ticket một gói, không import chéo nhau
 constants.py     # mọi text UI, id, ngưỡng, timeout; kèm ghi chú đo trên máy nào, ngày nào</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích cây thư mục</div><dl><dt><code>driver/</code></dt><dd>Lớp duy nhất được điều khiển điện thoại (chạm, cuộn, đọc màn hình). Đổi thư viện điều khiển chỉ ảnh hưởng lớp này.</dd><dt><code>api/</code></dt><dd>Gọi backend để lấy dữ liệu thật, dùng làm chuẩn so sánh với màn hình.</dd><dt><code>compare/</code></dt><dd>Hàm thuần: nhận dữ liệu màn hình và dữ liệu backend, trả về khớp hay lệch. Không cần điện thoại để test.</dd><dt><code>result/</code></dt><dd>Kiểu dữ liệu kết quả, chỉ có ba giá trị PASS / FAILED / BLOCKED.</dd><dt><code>safety/</code></dt><dd>Cổng chặn: không cho script ghi dữ liệu vào môi trường thật nếu chưa xác nhận rõ.</dd><dt><code>flows/&lt;ticket&gt;/</code></dt><dd>Kịch bản của từng ticket. Các ticket không được import lẫn nhau, phần dùng chung phải đưa xuống lớp lõi.</dd><dt><code>constants.py</code></dt><dd>Gom mọi chữ trên màn hình, id, ngưỡng, thời gian chờ. Mỗi giá trị ghi rõ đo trên máy nào, ngày nào, làm bằng chứng cho expected.</dd></dl></div>
 
   <h3><span class="n">1.3</span>Vì sao phải tách lớp kỹ như vậy khi làm với AI</h3>
   <div class="src"><span>som-mobile · pyproject.toml [importlinter]</span><span>som-mobile · CLAUDE.md</span></div>
@@ -291,7 +324,17 @@ constants.py     # mọi text UI, id, ngưỡng, timeout; kèm ghi chú đo trê
       <li>Helper <code>holdsAfter()</code> kiểm tra "giá trị không đổi" để tránh pass quá sớm</li>
     </ul></div>
   </div>
-  <p>Suite tìm kiếm OMS-4377 trên mobile mất 40 giây <code>sleep</code> thuần trên tổng 250 giây chạy. Rule đi kèm: <i>không hạ trần thời gian để bù, hãy đổi cách chờ</i>. Config e2e chỉ bật retry trên CI (<code>retries: isCI ? 2 : 0</code>) vì retry ở local che mất lỗi thật.</p>
+  <div class="ex-label">Ví dụ minh hoạ: cùng một thao tác, viết dễ vỡ và viết bền</div>
+<pre><code>// SAI: dễ vỡ
+await page.locator('div.ant-table-row').nth(2).click();
+await page.waitForTimeout(3000);
+expect(await page.locator('.toast').textContent()).toBe('Lưu thành công');
+
+// ĐÚNG: bền
+const row = page.getByRole('row', { name: /PX-0001/ });
+await row.getByRole('button', { name: 'Sửa' }).click();
+await expect(page.getByRole('alert')).toHaveText('Lưu thành công');</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích</div><dl><dt><code>locator('div.ant-table-row')</code></dt><dd>Tìm theo class CSS của thư viện giao diện. Thư viện đổi phiên bản là class đổi, test gãy.</dd><dt><code>.nth(2)</code></dt><dd>Lấy dòng thứ 3 theo vị trí. Dữ liệu đổi thứ tự là click nhầm dòng.</dd><dt><code>waitForTimeout(3000)</code></dt><dd>Ngủ cứng 3 giây. Máy chậm thì chưa đủ, máy nhanh thì phí thời gian.</dd><dt><code>expect(await …textContent())</code></dt><dd>Đọc chữ đúng một lần rồi so sánh. Nếu thông báo hiện trễ một chút là fail.</dd><dt><code>getByRole('row', { name: /PX-0001/ })</code></dt><dd>Tìm dòng theo vai trò "row" và nội dung chứa mã phiếu, giống cách người dùng nhận ra dòng đó.</dd><dt><code>getByRole('button', { name: 'Sửa' })</code></dt><dd>Tìm nút theo tên hiển thị, chỉ trong dòng vừa tìm.</dd><dt><code>await expect(…).toHaveText(…)</code></dt><dd>Web-first assertion: tự chờ tới khi chữ đúng (mặc định vài giây) rồi mới kết luận. Không cần sleep.</dd></dl></div>  <p>Suite tìm kiếm OMS-4377 trên mobile mất 40 giây <code>sleep</code> thuần trên tổng 250 giây chạy. Rule đi kèm: <i>không hạ trần thời gian để bù, hãy đổi cách chờ</i>. Config e2e chỉ bật retry trên CI (<code>retries: isCI ? 2 : 0</code>) vì retry ở local che mất lỗi thật.</p>
 
   <h3><span class="n">1.7</span>Kiểm tra vị trí, không chỉ kiểm tra sự tồn tại</h3>
   <div class="src"><span>smartlog-e2e · e2e-test-case/SKILL.md rule 9, 10</span><span>e2e/helpers/layout-sanity.ts</span></div>
@@ -326,6 +369,14 @@ constants.py     # mọi text UI, id, ngưỡng, timeout; kèm ghi chú đo trê
     <li>Hợp đồng một tài khoản: token gọi backend phải thuộc đúng tài khoản đang đăng nhập app. Một lần suýt log bug sai vì backend thấy 15 owner còn UI thấy 6, do hai bên dùng hai tài khoản khác nhau.</li>
     <li>Persona/role: một storageState cho mỗi persona, chuyển qua helper. Không bao giờ chứng minh "ẩn khi thiếu quyền X" bằng tài khoản admin. Spec đổi role dùng chung thì chạy <code>serial</code>.</li>
   </ul>
+  <div class="ex-label">Ví dụ minh hoạ: file <code>.env.example</code></div>
+<pre><code># Chỉ có tên biến, không có giá trị thật. Mỗi người tự điền vào file .env của mình.
+AUTH_URL=
+CORE_URL=
+QA_ADMIN_EMAIL=
+QA_ADMIN_PASSWORD=
+CONFIRM_TARGET_ENV=     # phải đặt = stage thì script mới được ghi dữ liệu lên stage</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích</div><dl><dt><code>.env.example</code></dt><dd>File mẫu được commit, chỉ để mọi người biết cần những biến nào.</dd><dt><code>.env</code></dt><dd>File thật chứa giá trị, nằm trong <code>.gitignore</code>, không bao giờ commit, AI bị chặn đọc.</dd><dt><code>AUTH_URL</code>, <code>CORE_URL</code></dt><dd>Địa chỉ máy chủ. Code luôn đọc từ biến này, không viết cứng URL.</dd><dt><code>CONFIRM_TARGET_ENV</code></dt><dd>Công tắc an toàn. Script ghi dữ liệu sẽ dừng ngay nếu biến này không đúng tên môi trường (fail-closed).</dd></dl></div>
 </section>
 
 <section id="trace" style="--c: var(--l1)">
@@ -334,7 +385,22 @@ constants.py     # mọi text UI, id, ngưỡng, timeout; kèm ghi chú đo trê
   <h3><span class="n">1.11</span>Chuỗi truy vết</h3>
   <div class="src"><span>smartlog-e2e · docs/playbooks/qa/qa-workflow-playbook.md</span><span>qa-claude-kit · rules/e2e-code.md</span></div>
   <div class="flow"><span>Spec / PRD (AC, BR)</span><i>→</i><span>Test plan</span><i>→</i><span>Test case (TC-ID)</span><i>→</i><span>Spec code ghi <code>// TC-028</code></span><i>→</i><span>Coverage map</span><i>→</i><span>Bug</span><i>→</i><span>Retest</span></div>
-  <ul>
+  <div class="ex-label">Ví dụ minh hoạ: test có truy vết và test tạm tắt có lý do</div>
+<pre><code>import { test, expect } from '../../fixtures';
+
+// TC-028 + TC-029
+test('TC-028: lưu phiếu hợp lệ hiện thông báo thành công', async ({ orderPage, orderFactory }) => {
+  const order = await orderFactory.create();              // dữ liệu tự tạo, mã có hậu tố riêng
+  await orderPage.open(order.code);
+  await orderPage.save();
+  await expect(orderPage.toast).toHaveText('Lưu thành công'); // chép nguyên văn từ AC-3
+});
+
+test('TC-030: nút Xuất luôn nằm trong màn hình', async ({ orderPage }) => {
+  test.fixme(true, 'BUG-012: nút Xuất bị che khi bảng dài');
+  // SPEC_DOUBT: CL-03 (nếu lý do là câu hỏi cho BA)
+});</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích từng dòng</div><dl><dt><code>import { test, expect } from '../../fixtures'</code></dt><dd>Lấy <code>test</code> từ fixtures chứ không từ Playwright gốc, để có sẵn page object và factory.</dd><dt><code>// TC-028 + TC-029</code></dt><dd>Ghi chú cho biết test này phủ những TC nào trong <code>test-cases.md</code>. Nhờ đó tra ngược từ TC ra code.</dd><dt><code>async ({ orderPage, orderFactory })</code></dt><dd>Fixture đưa vào: page object của màn phiếu và factory tạo phiếu.</dd><dt><code>orderFactory.create()</code></dt><dd>Tạo phiếu mới qua API ngay trong test, không phụ thuộc dữ liệu có sẵn.</dd><dt><code>toHaveText('Lưu thành công')</code></dt><dd>Expected lấy từ spec, không lấy từ thứ app đang hiện.</dd><dt><code>test.fixme(true, 'BUG-012: …')</code></dt><dd>Tạm tắt test và ghi rõ lý do là bug số 12. Báo cáo sẽ hiện test này là "fixme", không bị lẫn với pass.</dd></dl></div>  <ul>
     <li>Cột <b>Expected chép nguyên văn từ spec</b>, không chép từ thứ app đang hiển thị.</li>
     <li>Mỗi TC được phân loại trong coverage: AUTOMATE / FIXME / SKIP / MANUAL. Mỗi skip phải có lý do: <code>test.fixme(true, 'BUG-012: …')</code> hoặc <code>// SPEC_DOUBT: CL-03</code>.</li>
     <li>TC-ID không bao giờ dùng lại. Mỗi assertion phải ứng với một AC/TC; test chỉ click mà không có <code>expect</code> là test rỗng.</li>
@@ -497,7 +563,21 @@ constants.py     # mọi text UI, id, ngưỡng, timeout; kèm ghi chú đo trê
     </tbody>
   </table></div>
 
-  <h3><span class="n">3.2</span>Nguyên tắc dựng guard</h3>
+  <div class="ex-label">Ví dụ thật: hook trong <code>.claude/settings.json</code> của kit QA</div>
+<pre><code>"hooks": {
+  "PreToolUse": [{
+    "matcher": "Edit|Write|NotebookEdit|MultiEdit|Bash|PowerShell",
+    "hooks": [{ "type": "command",
+      "command": "python -I -X utf8 \"$CLAUDE_PROJECT_DIR/qa-guard/lessons_guard.py\" pre",
+      "timeout": 10 }]
+  }],
+  "Stop": [{
+    "hooks": [{ "type": "command",
+      "command": "python -I -X utf8 \"$CLAUDE_PROJECT_DIR/qa-guard/lessons_guard.py\" stop",
+      "timeout": 60 }]
+  }]
+}</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích từng dòng</div><dl><dt><code>"PreToolUse"</code></dt><dd>Chạy <i>trước</i> mỗi lần AI dùng công cụ. Script trả về "deny" thì thao tác bị chặn và AI thấy lý do.</dd><dt><code>"matcher"</code></dt><dd>Chỉ áp dụng cho các công cụ này: sửa file, ghi file và chạy lệnh shell. Đọc file thì không bị kiểm tra.</dd><dt><code>"command"</code></dt><dd>Lệnh được chạy: gọi script Python của guard với tham số <code>pre</code>.</dd><dt><code>python -I -X utf8</code></dt><dd><code>-I</code> chạy cô lập, không nạp file lạ trong thư mục hiện tại; <code>-X utf8</code> để đọc đúng tiếng Việt.</dd><dt><code>$CLAUDE_PROJECT_DIR</code></dt><dd>Biến Claude Code tự điền: đường dẫn thư mục dự án.</dd><dt><code>"timeout": 10</code></dt><dd>Script phải trả lời trong 10 giây, quá thì bỏ qua.</dd><dt><code>"Stop"</code></dt><dd>Chạy khi AI định kết thúc lượt trả lời. Ở đây dùng để giữ lượt mở nếu kho bài học đang sai định dạng.</dd></dl></div>  <h3><span class="n">3.2</span>Nguyên tắc dựng guard</h3>
   <div class="src"><span>qc-auto-ui-swm · tests/unit/hooks-wiring.unit.spec.ts</span><span>workflow · verify_guards.py</span><span>qa-claude-kit · claude_guard.py, rules/orchestration.md</span></div>
   <ul>
     <li><b>Hook không có test chỉ là đồ trang trí.</b> Mỗi hook/guard có file test bên cạnh (<code>*.test.mjs</code>, <code>*_test.py</code>) với input mẫu, và gate chạy chúng.</li>
@@ -509,13 +589,18 @@ constants.py     # mọi text UI, id, ngưỡng, timeout; kèm ghi chú đo trê
 
   <h3><span class="n">3.3</span>Verdict là exit code, không phải output</h3>
   <div class="src"><span>qc-auto-ui-swm · CLAUDE.md "THE VERDICT IS THE EXIT CODE"</span><span>som-mobile · CLAUDE.md</span><span>smartlog-e2e · CLAUDE.md</span></div>
+  <pre><code>npm run check | grep ok    # SAI: chỉ cần output có chữ "ok" là coi như qua, exit code của check bị mất
+npm run check              # ĐÚNG: đọc exit code
+echo $?                    # 0 = qua hết; khác 0 = có bước hỏng</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích</div><dl><dt><code>npm run check</code></dt><dd>Chạy gate tổng (lint, type check, test hook…), khai báo trong <code>package.json</code>.</dd><dt><code>| grep ok</code></dt><dd>Chuyển output sang lệnh tìm chữ "ok". Exit code cuối cùng là của <code>grep</code>, không phải của check.</dd><dt><code>echo $?</code></dt><dd>In exit code của lệnh vừa chạy. Đây mới là kết luận đáng tin.</dd></dl></div>
   <p>Không bao giờ viết <code>npm run check | grep ok</code>: dấu pipe nuốt mất exit code. Quy ước exit 0 / 1 / 2 / 3 có nghĩa (sạch / lỗi / sự cố git / chỉ có cảnh báo). Tổng số pass/fail tính từ bản ghi từng case, không đọc từ dòng tóm tắt của test runner. Báo cáo phải phân biệt rõ ba thứ: cấu hình đã xem, lần chạy đã thực hiện, và lệnh mới chỉ đề xuất chưa chạy. Khi báo xong việc, phải nói đã kiểm chứng bằng cách nào.</p>
 
   <h3><span class="n">3.4</span>Lint gate chỉ trên dòng mới thêm</h3>
   <div class="src"><span>qa-claude-kit · tools/e2e-lint.mjs, rules/e2e-code.md</span><span>qc-auto SOM · ngz-lint</span></div>
   <p>Repo cũ có hàng trăm <code>waitForTimeout</code> và <code>.nth(</code>. Gate lint chỉ kiểm tra những dòng nhánh hiện tại thêm vào (so với merge-base), nên nợ cũ không chặn bàn giao còn nợ mới không lọt vào. Cảnh báo chỉ được giữ khi có lý do trên cùng dòng: <code>// e2e-lint-ignore fixed-wait: &lt;vì sao&gt;</code>. Ignore không có lý do thì không tính.</p>
 
-  <h3><span class="n">3.5</span>Cấm vòng sửa mò</h3>
+
+  <div class="explain"><div class="explain-h">Giải thích các luật lint nhắc ở trên</div><dl><dt><code>// e2e-lint-ignore fixed-wait: &lt;vì sao&gt;</code></dt><dd>Ghi chú đặt trên dòng bị cảnh báo: bỏ qua luật <code>fixed-wait</code> (chờ cứng) ở dòng này, kèm lý do. Thiếu lý do thì linter vẫn báo.</dd><dt><code>.only</code></dt><dd>Chỉ chạy đúng một test, quên xoá là cả suite bị bỏ qua. Linter coi là lỗi chặn commit.</dd><dt><code>page.pause()</code></dt><dd>Dừng test để debug bằng tay. Commit lên là CI treo.</dd></dl></div>  <h3><span class="n">3.5</span>Cấm vòng sửa mò</h3>
   <div class="src"><span>qc-auto-ui-swm · CLAUDE.md</span><span>qc-auto SOM · rerun-needs-approval hook</span><span>som-mobile · tools/task_stats</span><span>qa-claude-kit · lessons/rerun-only-fixed-cases.md</span></div>
   <p><i>"CẤM: sửa → chạy → đọc lỗi → bịa cách sửa → sửa → chạy…"</i> Giữa hai lần chạy không được có hot fix. Gom đủ bằng chứng (dump, response, error-context) rồi sửa một lượt. Rerun cần được duyệt hoặc phải có bằng chứng nguyên nhân đã thay đổi. Retest chỉ chạy lại case đã sửa, cộng full suite của feature ở lần cuối. Một tool đo chi phí từng ticket nên cảnh báo khi có hơn 3 lượt chạy device, dấu hiệu của việc vá lẻ tẻ.</p>
 </section>
@@ -539,6 +624,7 @@ When … / Do … / Don't …        ← phần rule ≤ 700 byte
 
 ## History
 Why: 2026-10-xx, feature …, sự cố …</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích file bài học</div><dl><dt><code>---</code> … <code>---</code></dt><dd>Frontmatter: phần thông tin cho máy đọc, công cụ dùng nó để lập mục lục và lọc bài.</dd><dt><code>name</code></dt><dd>Tên bài, trùng với tên file.</dd><dt><code>description</code></dt><dd>Một dòng tóm tắt bài học.</dd><dt><code>scope</code></dt><dd><code>all</code> là áp dụng cho cả team; tên profile là chỉ áp dụng cho một người.</dd><dt><code>topic</code></dt><dd>Checkpoint nơi bài này được đọc, ví dụ <code>spec-ba</code> là trước khi viết test plan hoặc hỏi BA.</dd><dt><code>target</code></dt><dd>Nơi bài học sẽ được "chuyển thành cơ chế": guard (máy chặn), tool (script làm thay), skill, rule, hoặc giữ là lesson nếu chỉ phán đoán mới xử lý được.</dd><dt><code>hook</code></dt><dd>Câu nhắc ngắn mô tả tình huống kích hoạt bài học.</dd><dt>When / Do / Don't</dt><dd>Phần luật: khi nào, làm gì, không làm gì. Tối đa 700 byte để đọc nhanh.</dd><dt><code>## History</code></dt><dd>Lịch sử: vì sao có bài này, ngày, feature, sự cố. Chỉ mở khi cần hiểu sâu.</dd></dl></div>
   <ul>
     <li>Một sự thật mỗi file. Tìm trước khi viết (<code>--find</code>); trùng thì sửa file cũ, không tạo bản gần giống.</li>
     <li>Index <code>MEMORY.md</code> được <b>sinh tự động</b> bằng tool, không sửa tay. Kho bài học là junction từ thư mục memory của Claude sang repo, nên tồn tại qua việc đổi tài khoản và chia sẻ được cho cả team.</li>
@@ -548,7 +634,10 @@ Why: 2026-10-xx, feature …, sự cố …</code></pre>
   <h3><span class="n">3.7</span>Đọc tại checkpoint, không đọc một lần lúc đầu</h3>
   <p>Đọc lúc mở phiên rồi quên chính là lý do bài học không có tác dụng (một lần đọc lúc 9h02 rồi suốt một giờ không đọc lại, bỏ lỡ 3 bài). Mỗi topic gắn với một thời điểm: bắt đầu task, trước khi viết plan, trước khi dựng data, sau khi chạy suite, trước khi ghi bug, trước khi commit. Sau mỗi checkpoint AI viết một dòng <code>Lesson applied (&lt;topic&gt;): &lt;tên&gt; → &lt;thay đổi ở bước tới&gt;</code>. <i>"Checkpoint không có dòng này coi như chưa diễn ra."</i> Guard có thể từ chối bước có cổng cho tới khi topic đó được đọc sau tin nhắn cuối của người dùng. Để tiết kiệm, hãy đọc mọi topic lượt này sẽ cần trong một lệnh.</p>
 
-  <h3><span class="n">3.8</span>Vòng đời: bài học là trạng thái tạm thời</h3>
+  <div class="ex-label">Ví dụ: AI đọc lesson tại checkpoint rồi ghi một dòng trong chat</div>
+<pre><code>node &lt;kit&gt;/tools/lessons-index.mjs --topic test-data
+Lesson applied (test-data): no-skip-build-test-data → dựng carton qua phiếu nhập thay vì để case SKIP</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích</div><dl><dt><code>--topic test-data</code></dt><dd>Chỉ in các bài học của checkpoint "dựng dữ liệu", không đọc cả kho.</dd><dt><code>Lesson applied (…): tên → …</code></dt><dd>Dòng bắt buộc: bài nào được áp dụng và nó đổi bước tiếp theo ra sao. Không có dòng này coi như chưa đọc.</dd></dl></div>  <h3><span class="n">3.8</span>Vòng đời: bài học là trạng thái tạm thời</h3>
   <div class="flow"><span>Sự cố / bị sửa sai</span><i>→</i><span>Viết lesson (có target)</span><i>→</i><span>Tái phạm? ghi TÁI PHẠM</span><i>→</i><span class="hl">Thăng cấp vào guard / tool / skill / rule</span><i>→</i><span>git mv vào archive/ + promoted_to</span></div>
   <ul>
     <li><b>"Bài học lặp lại thì phải được sửa, không viết lại."</b> Lỗi lặp từ 2 lần trở lên thì cấm chỉ ghi lesson; phải có scanner, test hoặc gate.</li>
@@ -614,7 +703,12 @@ Why: 2026-10-xx, feature …, sự cố …</code></pre>
       <li>Xoá code theo báo cáo dead-code thô (31 báo, 28 sai)</li>
     </ul></div>
   </div>
-  <p><b>Đo để quyết định:</b> ghi token mỗi vòng (fresh = input + cache write + output) kèm commit của kit, rồi so các vòng cùng loại trước và sau mỗi thay đổi quy trình. Nhờ số liệu này mới biết chia subagent đắt gấp 6 lần, hay RTK chỉ cắt ~1% với một số loại lệnh.</p>
+  <div class="ex-label">Ví dụ minh hoạ: đọc ít mà đủ</div>
+<pre><code>grep -n "allocations/manual" e2e/helpers/*.ts                       # 1. tìm dòng nào có chữ cần tìm
+sed -n '120,160p' e2e/helpers/sorting-api.ts                        # 2. chỉ đọc 40 dòng quanh đó
+npx playwright test x.spec.ts --reporter=line | tail -n 80          # 3. chạy test, chỉ lấy 80 dòng cuối</code></pre>
+  <div class="explain"><div class="explain-h">Giải thích</div><dl><dt><code>grep -n "…" files</code></dt><dd>Tìm chữ trong file và in kèm số dòng. Biết chính xác cần đọc chỗ nào.</dd><dt><code>sed -n '120,160p' file</code></dt><dd>In đúng dòng 120 tới 160 của file, thay vì đọc cả file vài nghìn dòng.</dd><dt><code>--reporter=line</code></dt><dd>Kiểu báo cáo gọn của Playwright: mỗi test một dòng.</dd><dt><code>| tail -n 80</code></dt><dd>Chỉ giữ 80 dòng cuối của output, nơi có tổng kết và lỗi.</dd></dl></div>
+    <p><b>Đo để quyết định:</b> ghi token mỗi vòng (fresh = input + cache write + output) kèm commit của kit, rồi so các vòng cùng loại trước và sau mỗi thay đổi quy trình. Nhờ số liệu này mới biết chia subagent đắt gấp 6 lần, hay RTK chỉ cắt ~1% với một số loại lệnh.</p>
 </section>
 
 <section id="team" style="--c: var(--l3)">
@@ -626,6 +720,7 @@ Why: 2026-10-xx, feature …, sự cố …</code></pre>
     <li><b>Phân biệt hai kiểu cập nhật:</b> rule, skill, tool, lesson thì <code>git pull</code> là có; hook, settings, git hook thì phải chạy lại setup. Tăng <code>SETUP_VERSION</code> để guard nhắc mọi người.</li>
     <li>SessionStart hook kiểm tra bản mới (tối đa 15 phút một lần). Pipeline gửi mail cho team mỗi lần push, gắn nhãn khi cần chạy setup.</li>
     <li><b>Junction là con dao hai lưỡi:</b> xoá đệ quy xuyên junction sẽ xoá bản gốc (từng mất toàn bộ <code>node_modules</code>). Gỡ link bằng <code>cmd /c rmdir</code> không có <code>/s</code>.</li>
+    <li>Gỡ một junction an toàn: <code>cmd /c rmdir "C:\Users\&lt;bạn&gt;\.claude\skills\qa-planner-local"</code> chỉ xoá lối tắt. Thêm <code>/s</code> (<code>rmdir /s</code>) là xoá đệ quy, đi xuyên qua lối tắt và xoá luôn thư mục gốc trong kit.</li>
     <li>Mỗi tool và guard có test đi kèm. Pre-commit của kit chạy chúng. Không có credential hay dữ liệu khách hàng trong kit.</li>
     <li>Công cụ quan sát: một extension VS Code liệt kê subagent và lệnh nền đang chạy hay đã fail. Không nhìn thấy thì không quản được.</li>
   </ul>
@@ -789,6 +884,47 @@ Why: 2026-10-xx, feature …, sự cố …</code></pre>
     }, { rootMargin: '-20% 0px -70% 0px' });
     document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
   }
+})();
+</script>
+
+<div id="tipbox" role="tooltip" hidden></div>
+<script>
+(function () {
+  var TIPS = {"CLAUDE.md": "File hướng dẫn Claude Code tự đọc khi mở phiên trong thư mục: vai trò, luật, quy trình.", "AGENTS.md": "File hướng dẫn tương tự CLAUDE.md, dành cho Codex và agent khác.", "/clear": "Lệnh xoá sạch context của phiên Claude để bắt đầu phase mới.", "force": "Tuỳ chọn ép click dù phần tử đang bị che hoặc chưa sẵn sàng. Dễ che mất bug thật.", "force: true": "Ép Playwright click bỏ qua kiểm tra \"bấm được chưa\". Nếu nút bị che thật thì đó là bug, không nên ép.", "dispatchEvent": "Bắn sự kiện click thẳng vào phần tử bằng JavaScript, bỏ qua kiểm tra người dùng có bấm được không.", "toBeHidden()": "Assertion của Playwright: mong đợi phần tử bị ẩn hoặc không còn trong trang.", "toBeVisible()": "Assertion: mong đợi phần tử đang hiển thị. Tự chờ tới khi đúng hoặc hết thời gian.", "toHaveText": "Assertion: mong đợi phần tử có đúng nội dung chữ. Tự chờ, nhưng không kiểm tra vị trí.", "toBeInViewport()": "Assertion: phần tử nằm trong vùng màn hình đang thấy, không phải phải cuộn mới thấy.", "expect(..).toBeVisible()/toHaveText()": "Web-first assertion: tự chờ điều kiện đúng thay vì ngủ cứng.", "expect": "Hàm kiểm tra kết quả trong test. Test không có expect thì không kiểm tra gì cả.", "expect.poll": "Gọi lặp lại một hàm (ví dụ gọi API) tới khi kết quả đạt mong đợi hoặc hết thời gian.", "waitForResponse": "Chờ tới khi trình duyệt nhận được một response API cụ thể rồi mới đi tiếp.", "waitForTimeout(3000)": "Ngủ cứng 3000 ms (3 giây). Không chờ điều kiện nào cả, nên vừa chậm vừa dễ fail.", "waitForTimeout": "Hàm ngủ cứng của Playwright. Gate lint cảnh báo mỗi khi dòng mới dùng nó.", "sleep": "Ngủ cứng một khoảng thời gian, không chờ điều kiện.", "settle_until_stable()": "Hàm trong som-mobile: chụp màn hình lặp lại tới khi hai lần liên tiếp giống nhau, tức màn đã ổn định.", "holdsAfter()": "Helper kiểm tra một giá trị vẫn giữ nguyên sau một khoảng, để không kết luận \"không đổi\" quá sớm.", "retries: isCI ? 2 : 0": "Cấu hình Playwright: nếu đang chạy trên CI thì thử lại test fail tối đa 2 lần, chạy ở máy cá nhân thì không thử lại.", "scrollWidth <= clientWidth": "So chiều rộng nội dung với chiều rộng khung. Lớn hơn nghĩa là có phần bị tràn hoặc bị cắt.", "expectLayoutSane()": "Helper của repo e2e: kiểm tra một lượt không có chữ bị cắt, nút bị che, hộp thoại cao quá màn hình.", "// BUG-NNN": "Ghi chú đặt cạnh đoạn code vòng tránh, trỏ về số bug đã log.", ".nth()": "Chọn phần tử theo vị trí thứ tự (0, 1, 2…). Dữ liệu đổi thứ tự là chọn nhầm.", ".nth(": "Chọn phần tử theo vị trí thứ tự. Gate lint cảnh báo khi dòng mới dùng nó.", "_ngcontent": "Thuộc tính Angular tự sinh khi build, đổi mỗi lần build nên không dùng làm selector được.", "ng-tns-*": "Class Angular tự sinh cho hiệu ứng, thay đổi liên tục, không dùng làm selector.", "probeScreen": "Hàm dump toàn bộ phần tử của một màn thành bản đồ để chọn locator chính xác.", "text": "Thuộc tính chữ hiển thị của một phần tử trên Android.", "content-desc": "Thuộc tính mô tả cho trình đọc màn hình trên Android. Nhiều app đặt chữ ở đây thay vì ở text.", "AUTO-{CLIENT}-{MODULE}-{RUN_ID}-{SEQ}": "Mẫu mã dữ liệu test: khách hàng, module, mã lượt chạy, số thứ tự. Nhìn mã là biết dữ liệu của lượt nào.", "RUN_ID": "Mã duy nhất của một lượt chạy. Mọi dữ liệu tạo trong lượt đều gắn mã này để dọn đúng.", "global-teardown": "Đoạn code Playwright chạy một lần sau khi mọi test xong, dùng để dọn dữ liệu.", "full_page_or_raise()": "Hàm trong som-mobile: lấy dữ liệu từ API, nếu kết quả bị cắt trang thì báo lỗi ngay thay vì âm thầm thiếu dữ liệu.", "AUTH_URL": "Biến môi trường chứa địa chỉ máy chủ đăng nhập.", "CORE_URL": "Biến môi trường chứa địa chỉ API chính.", ".env": "File chứa URL, tài khoản, mật khẩu. Không commit, không in ra, AI bị chặn đọc.", ".env.example": "File mẫu chỉ có tên biến, được commit để mọi người biết cần điền những gì.", "CONFIRM_TARGET_ENV=stage": "Công tắc an toàn: chỉ khi biến này bằng \"stage\" thì script mới được ghi dữ liệu lên stage.", "finally": "Khối code luôn chạy dù trước đó thành công hay lỗi. Dùng để khôi phục trạng thái.", "serial": "Chế độ Playwright chạy các test trong file lần lượt, không song song, khi chúng dùng chung một thứ (ví dụ một role).", "// TC-028": "Ghi chú trong code test cho biết test phủ TC-028 của test-cases.md.", "test.fixme(true, 'BUG-012: …')": "Tạm tắt test và ghi lý do (bug số 12). Báo cáo hiện test là fixme chứ không phải pass.", "// SPEC_DOUBT: CL-03": "Ghi chú: test bị tạm tắt vì spec chưa rõ, chờ BA trả lời câu hỏi CL-03.", "test.skip": "Bỏ qua test. Nếu không ghi lý do thì người đọc báo cáo không biết case này chưa được test.", "paths:": "Trường trong frontmatter của file rule: rule chỉ được nạp khi AI làm việc trong các thư mục liệt kê.", "parity check": "Script so hai bộ file (ví dụ rule cho Claude và cho Kiro) để chắc chúng giống nhau.", "model": "Tham số chọn model AI (Opus, Sonnet, Fable) khi gọi subagent hoặc khai báo skill.", "model:": "Trường trong frontmatter của skill, chọn model AI chạy skill đó.", "KEY: value": "Kiểu dòng kết quả cho máy đọc ở cuối output skill, ví dụ \"VERDICT: PASS\", để skill sau dùng.", "coverage-check.py": "Script kiểm tra test case: TC-ID trùng, AC chưa được phủ.", "contract-summary.py": "Script tóm tắt file JSON hợp đồng API, để AI không phải đọc cả file lớn.", "WEAK MATCH": "Kết quả tra cứu chỉ khớp một phần. Quy định: không được dùng làm căn cứ.", "import-linter": "Công cụ Python kiểm tra quan hệ import giữa các module, giữ ranh giới giữa các lớp.", "compare": "Lớp chứa hàm thuần so sánh dữ liệu màn hình với backend.", "@import": "Cú pháp trong CLAUDE.md để nhúng nội dung một file khác. Không phải lúc nào cũng được mở ra.", "rm -r": "Lệnh xoá thư mục và mọi thứ bên trong. Qua junction sẽ xoá luôn bản gốc.", ".claude/": "Thư mục cấu hình Claude Code của dự án: settings, hook, skill, agent.", ".claude/hooks": "Thư mục chứa các script hook của Claude Code.", "npm run check": "Lệnh chạy gate tổng khai báo trong package.json: lint, type check, test hook…", "*.test.mjs": "File test cho script Node (ví dụ test của một hook).", "*_test.py": "File test cho script Python (ví dụ test của guard).", ".git/qa-guard/": "Thư mục guard nằm trong .git nên git không theo dõi và AI không sửa được.", ".git/": "Thư mục nội bộ của git. Những gì nằm trong này không bị commit.", "--no-verify": "Cờ bỏ qua git hook khi commit hoặc push. Bị cấm vì nó vượt mặt guard.", "npm run check | grep ok": "Cách sai: pipe làm mất exit code của check, kết quả chỉ phụ thuộc có chữ \"ok\" hay không.", "// e2e-lint-ignore fixed-wait: <vì sao>": "Ghi chú bỏ qua một cảnh báo lint ở dòng này, bắt buộc kèm lý do.", "--find": "Tuỳ chọn của lessons-index.mjs: tìm bài học theo từ khoá trước khi viết bài mới.", "MEMORY.md": "File mục lục bài học, được tool sinh tự động. Không sửa tay.", "Lesson applied (<topic>): <tên> → <thay đổi ở bước tới>": "Dòng AI bắt buộc viết sau mỗi checkpoint bài học.", "file:line": "Cách chỉ vị trí: tên file và số dòng, ví dụ helpers/api.ts:42.", "NEEDS_QA: …": "Dòng subagent trả về khi cần người dùng quyết định. Phiên chính sẽ hỏi thay.", "grep -n": "Tìm chữ trong file, in kèm số dòng.", "--reporter=line | tail -n 80": "Báo cáo Playwright dạng một dòng mỗi test, chỉ lấy 80 dòng cuối.", "error-context.md": "File Playwright sinh ra khi test fail: lỗi, vị trí, cây phần tử lúc đó.", "report_summary": "Tool trong som-mobile in tóm tắt báo cáo bằng một lệnh.", "cat": "Lệnh in toàn bộ nội dung file. Với file lớn là tốn token.", "sed -i": "Lệnh sửa file trực tiếp bằng shell. Bị chặn vì khó kiểm soát và tốn token.", "status": "Lệnh code-review-graph cho biết chỉ mục được build ở commit nào, để biết có cũ không.", "backups/<thời-điểm>/": "Nơi setup chuyển những file bị thay thế vào, thay vì xoá.", "git pull": "Kéo thay đổi mới nhất từ server về máy.", "SETUP_VERSION": "Số phiên bản setup của kit. Tăng lên khi thay đổi chỉ có hiệu lực sau khi chạy lại setup.", "node_modules": "Thư mục thư viện npm, rất lớn, tải lại được.", "cmd /c rmdir": "Lệnh Windows gỡ một junction mà không xoá thư mục gốc (khi không có /s).", "/s": "Cờ xoá đệ quy của rmdir. Dùng với junction sẽ xoá luôn bản gốc.", "test(<ticket>): …": "Quy ước commit message: loại thay đổi, ticket, mô tả.", "kit(<area>): …": "Quy ước commit message cho thay đổi trong kit: phần nào của kit, mô tả.", "bypassPermissions": "Chế độ Claude Code không hỏi quyền gì cả. Rất rủi ro.", "Bash(*)": "Quy tắc cho phép mọi lệnh shell không cần hỏi.", "permissions.deny": "Danh sách thao tác Claude Code luôn từ chối, ví dụ đọc .env hay force push.", "rootCause": "Trường trong bài học YAML: nguyên nhân gốc của lỗi.", "regressionGuard": "Trường trong bài học YAML: cơ chế (test, scanner) ngăn lỗi tái diễn.", ".only": "Chỉ chạy một test. Quên xoá là cả suite bị bỏ qua.", "page.pause()": "Dừng test để debug bằng tay. Không được commit.", "console.log": "In ra console để debug. Không để lại trong code test.", "docs/decisions": "Thư mục ghi lại các quyết định quan trọng, mỗi quyết định một file có ngày.", "lessons/": "Thư mục bài học, mỗi bài một file.", "pages/": "Thư mục page object: mỗi màn hình một file.", "driver/": "Lớp duy nhất được điều khiển thiết bị mobile.", "docs/claude-md-lich-su.md": "File ghi lý do và lịch sử của các rule, tách khỏi CLAUDE.md cho gọn.", "src/ tools/ lib/": "Các thư mục cũ đã bị xoá khi qc-auto-ui-swm dồn về một runner.", "rules/test-data.md": "File rule của kit về dữ liệu test, quyền và case manual.", "rules/branch.md": "File rule của kit về cách đặt tên và tạo nhánh.", "Xin chào, Tôi là Jin. Đã đọc xong rule": "Câu chào cố định chứng tỏ AI đã đọc rule trước khi làm việc.", "Graph -> RTK -> source": "Thứ tự khám phá code: code graph cho quan hệ, RTK cho nội dung, đọc file gốc sau cùng.", "order_flow.py": "File 1919 dòng trong som-mobile; một lần ghi đè cả file tốn hơn 29 nghìn token.", "123123": "Ví dụ commit message vô nghĩa, không cho biết đã đổi gì.", "update": "Ví dụ commit message quá chung chung.", "package.json": "File khai báo thư viện và các npm script của dự án Node/TypeScript.", "test-cases.md": "File test case của feature: mỗi dòng một TC với AC, bước, expected, độ ưu tiên.", "→ Bắt đầu: chạy X trên staging": "Dòng AI thông báo trước mỗi bước, để người xem biết nó sắp làm gì.", ".claude/settings.json": "File cấu hình Claude Code của dự án: quyền được phép, quyền bị cấm, hook.", "rmdir /s": "Xoá thư mục đệ quy trên Windows. Với junction sẽ xoá luôn thư mục gốc.", "cmd /c rmdir \"C:\\Users\\<bạn>\\.claude\\skills\\qa-planner-local\"": "Gỡ junction của skill mà không đụng tới thư mục gốc trong kit.", ".gitignore": "Danh sách file git bỏ qua, không bao giờ commit (ví dụ .env).", "*.spec.ts": "Đuôi tên file test Playwright viết bằng TypeScript.", "CONFIRM_TARGET_ENV": "Biến công tắc an toàn: phải đúng tên môi trường thì script mới được ghi dữ liệu."};
+  var box = document.getElementById('tipbox');
+  function norm(t) { return t.replace(/\s+/g, ' ').trim(); }
+  var codes = document.querySelectorAll('main code');
+  codes.forEach(function (c) {
+    if (c.closest('pre') || c.closest('#nguon') || c.closest('.explain dt') || c.closest('.gloss')) return;
+    var k = norm(c.textContent);
+    if (!TIPS[k]) return;
+    c.classList.add('tip'); c.tabIndex = 0; c.setAttribute('data-tip', TIPS[k]);
+    c.setAttribute('aria-label', k + ': ' + TIPS[k]);
+  });
+  var cur = null;
+  function show(el) {
+    cur = el;
+    box.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = el.textContent; box.appendChild(b);
+    box.appendChild(document.createTextNode(el.getAttribute('data-tip')));
+    box.hidden = false;
+    var r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+    var left = Math.min(Math.max(16, r.left + window.scrollX), window.scrollX + document.documentElement.clientWidth - bw - 16);
+    var top = r.bottom + window.scrollY + 8;
+    if (r.bottom + bh + 16 > window.innerHeight && r.top > bh + 16) top = r.top + window.scrollY - bh - 8;
+    box.style.left = left + 'px'; box.style.top = top + 'px';
+  }
+  function hide() { box.hidden = true; cur = null; }
+  document.addEventListener('mouseover', function (e) { var t = e.target.closest && e.target.closest('code.tip'); if (t) show(t); });
+  document.addEventListener('mouseout', function (e) { var t = e.target.closest && e.target.closest('code.tip'); if (t && t === cur) hide(); });
+  document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('code.tip')) show(e.target); });
+  document.addEventListener('focusout', function (e) { if (e.target === cur) hide(); });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('code.tip');
+    if (t) { if (t === cur && !box.hidden) hide(); else show(t); } else if (!box.contains(e.target)) hide();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', function () { if (cur && !box.hidden) show(cur); }, { passive: true });
 })();
 </script>
 </body>
